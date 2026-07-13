@@ -1,0 +1,56 @@
+{% extends "papers/base.html" %}
+{% block content %}
+{% if processing %}<meta http-equiv="refresh" content="6">{% endif %}
+
+<form id="uploadform" class="card" method="post" action="/upload/" enctype="multipart/form-data"
+      style="text-align:center; border-style:dashed; border-width:2px; cursor:pointer; padding:36px;">
+  {% csrf_token %}
+  <input id="fileinput" type="file" name="file" accept="application/pdf" hidden>
+  <div style="font-size:34px;">&#8682;</div>
+  <p style="margin:8px 0 2px; font-weight:600;">Drop a paper here or click to upload</p>
+  <p class="muted">PDF only. The agent extracts, summarizes, tags and verifies every reference.</p>
+</form>
+
+<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:16px; margin-top:24px;">
+  {% for paper in papers %}
+  <a class="plain" href="/paper/{{ paper.pk }}/">
+    <div class="card" style="height:100%;">
+      <div style="font-weight:600; margin-bottom:8px;">{{ paper.title|default:paper.file.name|truncatechars:80 }}</div>
+      <div style="margin-bottom:10px;">
+        {% for tag in paper.tags.all %}
+          <span class="chip" style="background:{{ tag.color }};">{{ tag.name }}</span>
+        {% empty %}
+          <span class="muted">no tags yet</span>
+        {% endfor %}
+      </div>
+      {% if paper.status == "done" or paper.status == "verified" %}
+        {% if paper.all_refs_verified %}
+          <span class="badge ok">all {{ paper.refs_total }} references verified</span>
+        {% else %}
+          <span class="badge warn">{{ paper.refs_verified }} of {{ paper.refs_total }} references verified</span>
+        {% endif %}
+      {% else %}
+        <span class="badge busy">{{ paper.status }}</span>
+      {% endif %}
+      <div class="muted" style="margin-top:8px;">{{ paper.uploaded_at|date:"Y M d, H:i" }}</div>
+    </div>
+  </a>
+  {% empty %}
+  <p class="muted">No papers yet. Upload one above.</p>
+  {% endfor %}
+</div>
+
+<script>
+  const form = document.getElementById("uploadform");
+  const input = document.getElementById("fileinput");
+  form.addEventListener("click", () => input.click());
+  input.addEventListener("change", () => form.submit());
+  form.addEventListener("dragover", e => { e.preventDefault(); form.style.borderColor = "#5b5bd6"; });
+  form.addEventListener("dragleave", () => form.style.borderColor = "");
+  form.addEventListener("drop", e => {
+    e.preventDefault();
+    input.files = e.dataTransfer.files;
+    form.submit();
+  });
+</script>
+{% endblock %}

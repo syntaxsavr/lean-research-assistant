@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lean Research Assistant</title>
+  <style>
+    :root {
+      --bg: #f6f7fb; --card: #ffffff; --ink: #1d2433; --muted: #6b7280;
+      --accent: #5b5bd6; --ok: #2f9e62; --warn: #d97706; --line: #e6e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    header {
+      background: var(--card); border-bottom: 1px solid var(--line);
+      padding: 14px 28px; display: flex; align-items: center; gap: 24px;
+    }
+    header h1 { font-size: 18px; margin: 0; }
+    header h1 span { color: var(--accent); }
+    nav a {
+      color: var(--muted); text-decoration: none; font-size: 14px; margin-right: 16px;
+    }
+    nav a:hover { color: var(--accent); }
+    main { max-width: 980px; margin: 28px auto; padding: 0 20px; }
+    .card {
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 14px; padding: 18px;
+    }
+    .chip {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      font-size: 12px; color: #fff; margin: 2px 4px 2px 0;
+    }
+    .badge {
+      display: inline-block; font-size: 12px; padding: 3px 10px;
+      border-radius: 999px; font-weight: 600;
+    }
+    .badge.ok { background: #e4f5ec; color: var(--ok); }
+    .badge.warn { background: #fdf0e0; color: var(--warn); }
+    .badge.busy { background: #ececfb; color: var(--accent); }
+    .muted { color: var(--muted); font-size: 13px; }
+    a.plain { color: inherit; text-decoration: none; }
+    button {
+      background: var(--accent); color: #fff; border: 0; border-radius: 10px;
+      padding: 10px 18px; font-size: 14px; cursor: pointer;
+    }
+    button:hover { filter: brightness(1.08); }
+    table { border-collapse: collapse; width: 100%; font-size: 13px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  </style>
+</head>
+<body>
+<header>
+  <h1><span>&#9670;</span> Lean Research Assistant</h1>
+  <nav>
+    <a href="/">Papers</a>
+    <a href="/chat/">Chat</a>
+    <a href="/metrics/">Metrics</a>
+  </nav>
+</header>
+<main>
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

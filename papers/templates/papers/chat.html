@@ -1,0 +1,58 @@
+{% extends "papers/base.html" %}
+{% block content %}
+<div class="card" style="display:flex; flex-direction:column; height:70vh;">
+  <div id="log" style="flex:1; overflow-y:auto; padding-bottom:12px;">
+    {% for m in messages %}
+      <div class="msg {{ m.role }}">{{ m.content|linebreaksbr }}</div>
+    {% empty %}
+      <p class="muted">Ask anything about your uploaded papers. The assistant pulls the saved summaries, tags and verified references from its memory.</p>
+    {% endfor %}
+  </div>
+  <form id="chatform" style="display:flex; gap:10px;">
+    <input id="msg" autocomplete="off" placeholder="e.g. what was the paper about edge computing again?"
+           style="flex:1; padding:10px 14px; border:1px solid var(--line); border-radius:10px; font-size:14px;">
+    <button type="submit">Send</button>
+  </form>
+</div>
+
+<style>
+  .msg { max-width: 75%; padding: 10px 14px; border-radius: 12px; margin: 6px 0; font-size: 14px; }
+  .msg.user { background: #5b5bd6; color: #fff; margin-left: auto; }
+  .msg.assistant { background: #eef0f6; }
+  .msg.meta { background: none; color: #6b7280; font-size: 12px; max-width: 100%; }
+</style>
+
+<script>
+  const log = document.getElementById("log");
+  const form = document.getElementById("chatform");
+  const input = document.getElementById("msg");
+
+  function add(role, text) {
+    const div = document.createElement("div");
+    div.className = "msg " + role;
+    div.textContent = text;
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+    return div;
+  }
+
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const message = input.value.trim();
+    if (!message) return;
+    input.value = "";
+    add("user", message);
+    const pending = add("assistant", "thinking ...");
+    const resp = await fetch("/api/chat/", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({message})
+    });
+    const data = await resp.json();
+    pending.textContent = data.reply;
+    if (data.used_papers.length) {
+      add("meta", "memory used: " + data.used_papers.join(" | ") + " (" + data.latency_ms + " ms)");
+    }
+  });
+</script>
+{% endblock %}

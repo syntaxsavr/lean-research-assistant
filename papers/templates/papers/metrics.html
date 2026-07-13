@@ -1,0 +1,39 @@
+{% extends "papers/base.html" %}
+{% block content %}
+<div class="card">
+  <h2 style="margin-top:0;">Performance metrics</h2>
+  <p class="muted">Aggregated over all recorded operations. Raw data also available at /api/metrics/ for the benchmark script.</p>
+  <table>
+    <tr><th>Operation</th><th>Count</th><th>Avg ms</th><th>Min ms</th><th>Max ms</th><th>Avg CPU %</th><th>Avg Mem MB</th></tr>
+    {% for a in aggregates %}
+    <tr>
+      <td>{{ a.operation }}</td>
+      <td>{{ a.count }}</td>
+      <td>{{ a.avg_ms|floatformat:1 }}</td>
+      <td>{{ a.min_ms|floatformat:1 }}</td>
+      <td>{{ a.max_ms|floatformat:1 }}</td>
+      <td>{{ a.avg_cpu|floatformat:1 }}</td>
+      <td>{{ a.avg_mem_mb|floatformat:1 }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7" class="muted">nothing recorded yet</td></tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="card" style="margin-top:18px;">
+  <h3 style="margin-top:0;">Last 50 records</h3>
+  <table>
+    <tr><th>Time</th><th>Operation</th><th>Duration ms</th><th>CPU %</th><th>Mem MB</th></tr>
+    {% for r in recent %}
+    <tr>
+      <td class="muted">{{ r.created_at|date:"H:i:s" }}</td>
+      <td>{{ r.operation }}</td>
+      <td>{{ r.duration_ms|floatformat:1 }}</td>
+      <td>{{ r.cpu_percent|floatformat:1 }}</td>
+      <td>{{ r.mem_mb|floatformat:1 }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

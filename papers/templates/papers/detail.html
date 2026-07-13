@@ -1,0 +1,48 @@
+{% extends "papers/base.html" %}
+{% block content %}
+<div class="card">
+  <h2 style="margin-top:0;">{{ paper.title }}</h2>
+  <p>
+    {% for tag in paper.tags.all %}
+      <span class="chip" style="background:{{ tag.color }};">{{ tag.name }}</span>
+    {% endfor %}
+    {% if paper.all_refs_verified %}
+      <span class="badge ok">all references verified</span>
+    {% elif paper.refs_total %}
+      <span class="badge warn">{{ paper.refs_verified }} of {{ paper.refs_total }} references verified</span>
+    {% else %}
+      <span class="badge busy">{{ paper.status }}</span>
+    {% endif %}
+  </p>
+  <p class="muted">
+    <a href="{{ paper.file.url }}">open PDF</a> &middot; uploaded {{ paper.uploaded_at|date:"Y M d, H:i" }}
+  </p>
+  <button id="deletebtn" style="background:#d64545;">Delete paper</button>
+  <script>
+    document.getElementById("deletebtn").addEventListener("click", async () => {
+      if (!confirm("Delete this paper, its references and its memory entry?")) return;
+      const resp = await fetch("/api/papers/{{ paper.pk }}/", {method: "DELETE"});
+      if (resp.status === 204) window.location = "/";
+    });
+  </script>
+  <h3>Summary</h3>
+  <p>{{ paper.summary|default:"not ready yet"|linebreaksbr }}</p>
+</div>
+
+<div class="card" style="margin-top:18px;">
+  <h3 style="margin-top:0;">References ({{ paper.refs_verified }} verified of {{ paper.refs_total }})</h3>
+  <table>
+    <tr><th></th><th>Citation as found in the PDF</th><th>Matched real paper</th><th>Source</th></tr>
+    {% for ref in paper.references.all %}
+    <tr>
+      <td>{% if ref.verified %}<span style="color:#2f9e62;">&#10004;</span>{% else %}<span style="color:#d97706;">&#10008;</span>{% endif %}</td>
+      <td class="muted">{{ ref.raw_text|truncatechars:140 }}</td>
+      <td>{{ ref.matched_title|default:"no match found" }}</td>
+      <td class="muted">{{ ref.source }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4" class="muted">no references extracted yet</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

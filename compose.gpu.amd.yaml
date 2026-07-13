@@ -1,0 +1,9 @@
+# amd gpu (rocm), use with:
+#   docker compose -f compose.yaml -f compose.gpu.amd.yaml up -d
+# needs the amdgpu kernel driver, /dev/kfd and /dev/dri must exist on the host
+services:
+  ollama:
+    image: ollama/ollama:rocm
+    devices:
+      - /dev/kfd
+      - /dev/dri
